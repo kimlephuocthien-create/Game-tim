@@ -1,0 +1,113 @@
+let score = 0;
+let gameTime = 30;
+
+const startBtn =
+document.getElementById("startBtn");
+
+const basket =
+document.getElementById("basket");
+
+const scoreBox =
+document.getElementById("score");
+
+const endBox =
+document.getElementById("end");
+
+const finalScore =
+document.getElementById("finalScore");
+
+let basketX = window.innerWidth/2;
+
+document.addEventListener("mousemove",(e)=>{
+    basketX=e.clientX;
+    basket.style.left=basketX+"px";
+});
+
+document.addEventListener("touchmove",(e)=>{
+    basketX=e.touches[0].clientX;
+    basket.style.left=basketX+"px";
+});
+
+startBtn.onclick=()=>{
+
+    startBtn.style.display="none";
+    basket.style.display="block";
+
+    startGame();
+
+};
+
+function startGame(){
+
+    const gameLoop=setInterval(createHeart,500);
+
+    const timer=setInterval(()=>{
+
+        gameTime--;
+
+        if(gameTime<=0){
+
+            clearInterval(gameLoop);
+            clearInterval(timer);
+
+            document
+            .querySelectorAll(".heart")
+            .forEach(h=>h.remove());
+
+            basket.style.display="none";
+
+            finalScore.innerHTML=
+            `Bé đã hứng được ${score} trái tim ❤️`;
+
+            endBox.style.display="block";
+        }
+
+    },1000);
+
+}
+
+function createHeart(){
+
+    const heart=document.createElement("div");
+
+    heart.className="heart";
+    heart.innerHTML="💖";
+
+    const x=
+    Math.random()*(window.innerWidth-50);
+
+    heart.style.left=x+"px";
+
+    heart.style.animationDuration=
+    (3+Math.random()*2)+"s";
+
+    document.body.appendChild(heart);
+
+    const check=setInterval(()=>{
+
+        const h=heart.getBoundingClientRect();
+        const b=basket.getBoundingClientRect();
+
+        if(
+            h.bottom>=b.top &&
+            h.left<b.right &&
+            h.right>b.left
+        ){
+
+            score++;
+
+            scoreBox.innerHTML=
+            `❤️ ${score}`;
+
+            heart.remove();
+            clearInterval(check);
+        }
+
+    },30);
+
+    setTimeout(()=>{
+        heart.remove();
+        clearInterval(check);
+    },6000);
+
+}
